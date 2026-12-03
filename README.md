@@ -1,21 +1,21 @@
-# MeshWeaver: Zero-Dependency P2P Async Task Broker
+# MeshWeaver – Zero-Dependency P2P Async Task Broker
 
 ## 1. Project Overview
 
-**MeshWeaver** is a lightweight Peer-to-Peer (P2P) asynchronous task broker developed using Python.
+MeshWeaver is a lightweight Peer-to-Peer (P2P) asynchronous task broker developed using Python.
 
-It allows multiple computers (nodes/peers) to communicate and share tasks without requiring a central server or external Python libraries.
+It allows multiple computers (peers) to communicate and share tasks without requiring a central server or external Python libraries.
 
 Each peer can:
 - Send tasks to other connected peers.
 - Receive and execute tasks.
 - Execute multiple tasks asynchronously.
-- Discover other connected peers.
-- Handle unreachable peers using local execution as a fallback.
+- Discover other known peers.
+- Handle unreachable peers through local execution fallback.
 
 ### Main Objective
 
-The main objective is to distribute tasks between connected computers and execute them efficiently using Python's asynchronous programming.
+The main objective is to distribute tasks between connected computers and execute them efficiently using Python asynchronous programming.
 
 ---
 
@@ -28,7 +28,7 @@ The main objective is to distribute tasks between connected computers and execut
 | TCP | Communication between peers |
 | JSON | Data exchange between peers |
 | Semaphore | Controls concurrent task execution |
-| unittest | Project testing |
+| unittest | Automated testing |
 
 **Important:** This project uses only Python's built-in standard library. No external packages are required.
 
@@ -147,7 +147,7 @@ MeshWeaver uses TCP communication.
 
 JSON is used to exchange messages between peers.
 
-Example JSON task request:
+### Example JSON Task Request
 
 ```json
 {
@@ -158,7 +158,7 @@ Example JSON task request:
 }
 ```
 
-Example JSON response:
+### Example JSON Response
 
 ```json
 {
@@ -167,7 +167,7 @@ Example JSON response:
 }
 ```
 
-The communication process:
+### Communication Process
 
 1. Sender creates a task request.
 2. Request is converted into JSON.
@@ -179,15 +179,55 @@ The communication process:
 
 ---
 
-## 7. Asynchronous Task Management
+## 7. Sequence Diagram – Peer Communication
+
+This diagram explains how two peers communicate when one peer submits a task to another peer.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P1 as Peer 1 (Requester)
+    participant S as MeshWeaver Scheduler
+    participant P2 as Peer 2 (Worker)
+
+    P1->>S: Submit Task (square, 5)
+    S->>S: Check Known Peers
+    S->>S: Compare Reported Peer Load
+    S->>P2: Send JSON Request using TCP
+    P2->>P2: Receive and Decode JSON
+    P2->>P2: Find Registered Task Handler
+    P2->>P2: Execute Task using asyncio
+    P2-->>P1: Return JSON Result (25)
+    P1->>P1: Decode Response
+    P1-->>P1: Return Final Result (25)
+```
+
+### Sequence Explanation
+
+1. Peer 1 submits a task to MeshWeaver.
+2. The scheduler checks known peers.
+3. It selects a peer based on reported workload.
+4. The task request is sent using TCP and JSON.
+5. Peer 2 receives the request.
+6. Peer 2 finds and executes the registered task.
+7. The result is sent back to Peer 1.
+8. Peer 1 receives and returns the result.
+
+**Example:** If Peer 1 submits `square(5)`, Peer 2 executes the function and returns `25`.
+
+**Note:** This diagram shows successful remote execution. If the selected peer is unreachable, MeshWeaver removes it and tries another known peer or executes locally.
+
+---
+
+## 8. Asynchronous Task Management
 
 MeshWeaver uses Python's `asyncio` library.
 
-Asynchronous programming allows tasks to make progress without blocking the entire event loop while waiting for operations such as network communication.
+Asynchronous programming allows multiple operations to make progress without blocking the entire event loop while waiting for operations such as network communication.
 
 The project also uses `asyncio.Semaphore` to control concurrent task execution.
 
-Example:
+### Example
 
 ```python
 async def process_task(number):
@@ -201,14 +241,30 @@ flowchart TD
     A[Multiple Task Requests] --> B[asyncio.gather]
     B --> C[Create Concurrent Operations]
     C --> D[Semaphore Controls Execution]
-    D --> E[Execute Task]
+    D --> E[Execute Tasks]
     E --> F[Collect Results]
     F --> G[Return Results in Input Order]
 ```
 
 ---
 
-## 8. Fault Handling
+## 9. Important Functions
+
+| Function | Purpose |
+|---|---|
+| `start()` | Starts the peer server |
+| `stop()` | Stops the peer server |
+| `connect()` | Connects to another peer |
+| `discover()` | Discovers known peers |
+| `submit()` | Submits a task |
+| `map()` | Submits multiple tasks concurrently |
+| `task()` | Registers a task function |
+| `_run()` | Executes a registered task |
+| `_request()` | Sends a TCP request |
+
+---
+
+## 10. Fault Handling
 
 MeshWeaver includes basic peer failure handling.
 
@@ -225,7 +281,7 @@ This helps the system continue processing tasks when a remote peer is unavailabl
 
 ---
 
-## 9. Project Structure
+## 11. Project Structure
 
 ```text
 meshweaver-p2p-task-broker/
@@ -248,7 +304,7 @@ meshweaver-p2p-task-broker/
 
 ---
 
-## 10. How to Run the Project
+## 12. How to Run the Project
 
 ### Requirements
 
@@ -283,7 +339,7 @@ No external package installation is required.
 
 ---
 
-## 11. Testing
+## 13. Testing
 
 The project includes automated tests using Python's `unittest` framework.
 
@@ -295,16 +351,16 @@ The project includes automated tests using Python's `unittest` framework.
 | Task Error | Checks remote task error handling |
 | Unknown Task | Checks unregistered task handling |
 | Peer Failure | Checks unreachable peer handling and local fallback |
-| Peer Discovery | Checks discovery of other connected peers |
+| Peer Discovery | Checks discovery of connected peers |
 
 ---
 
-## 12. My Role and Responsibilities
+## 14. My Role and Responsibilities
 
 **Role:** Async Task Management Developer  
 **Domain:** Python Backend Development
 
-My responsibilities include:
+### Responsibilities
 
 - Understanding asynchronous programming using Python.
 - Working with task execution and management.
@@ -321,7 +377,7 @@ I work with Python's `asyncio` to help multiple tasks run concurrently. I also f
 
 ---
 
-## 13. Advantages
+## 15. Advantages
 
 - No central server required.
 - No external Python dependencies.
@@ -333,7 +389,7 @@ I work with Python's `asyncio` to help multiple tasks run concurrently. I also f
 
 ---
 
-## 14. Current Limitations
+## 16. Current Limitations
 
 - Uses known-peer discovery and basic peer information exchange.
 - Does not include automatic UDP peer discovery.
@@ -344,7 +400,7 @@ I work with Python's `asyncio` to help multiple tasks run concurrently. I also f
 
 ---
 
-## 15. Future Scope
+## 17. Future Scope
 
 The project can be improved by adding:
 
@@ -358,7 +414,7 @@ The project can be improved by adding:
 
 ---
 
-## 16. Conclusion
+## 18. Conclusion
 
 MeshWeaver demonstrates how multiple computers can communicate and share tasks using a decentralized Peer-to-Peer architecture.
 
@@ -368,7 +424,17 @@ It provides practical experience in Python backend development, asynchronous pro
 
 ---
 
-**Project:** MeshWeaver – Zero-Dependency P2P Async Task Broker  
-**Language:** Python  
-**Architecture:** Peer-to-Peer (P2P)  
-**Repository:** https://github.com/jayeshkadam785/meshweaver-p2p-task-broker
+## Project Information
+
+| Detail | Information |
+|---|---|
+| Project Name | MeshWeaver |
+| Project Type | Peer-to-Peer Async Task Broker |
+| Programming Language | Python |
+| Architecture | Peer-to-Peer (P2P) |
+| Communication | TCP |
+| Data Format | JSON |
+| Async Library | asyncio |
+| Dependencies | Python Standard Library |
+
+**GitHub Repository:** https://github.com/jayeshkadam785/meshweaver-p2p-task-broker
