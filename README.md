@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-MeshWeaver is a lightweight Peer-to-Peer (P2P) asynchronous task broker developed using Python.
+MeshWeaver is a lightweight Peer-to-Peer (P2P) asynchronous task broker developed using Python
 
 It allows multiple computers (peers) to communicate and share tasks without requiring a central server or external Python libraries.
 
