@@ -215,7 +215,6 @@ sequenceDiagram
 
 **Example:** If Peer 1 submits `square(5)`, Peer 2 executes the function and returns `25`.
 
-**Note:** This diagram shows successful remote execution. If the selected peer is unreachable, MeshWeaver removes it and tries another known peer or executes locally.
 
 ---
 
