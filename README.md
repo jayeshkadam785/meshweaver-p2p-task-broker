@@ -17,7 +17,7 @@ Each peer can:
 
 The main objective is to distribute tasks between connected computers and execute them efficiently using Python asynchronous programming.
 
----
+--
 
 ## 2. Technologies Used
 
