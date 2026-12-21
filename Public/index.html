@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>MeshWeaver | Distributed Compute Fabric</title>
+<style>
+:root{
+  --bg:#080d18;--panel:#101827;--panel2:#131f31;--line:rgba(148,163,184,.14);
+  --text:#edf4ff;--muted:#8da0ba;--blue:#62a5ff;--cyan:#52e0d0;
+  --green:#43d6a0;--amber:#ffc66d;--red:#ff7888;--purple:#b69aff;
+  --shadow:0 18px 55px rgba(0,0,0,.25)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% -10%,rgba(47,101,178,.18),transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:246px minmax(0,1fr)}
+.sidebar{border-right:1px solid var(--line);padding:25px 17px;background:rgba(10,16,29,.82);display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.logo{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#5b9cff,#9d7bff);font-size:19px;font-weight:900;box-shadow:0 8px 28px #477fe744}
+.brand strong{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:var(--muted);font-size:11px}
+.nav-label{color:#647792;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:0 12px;margin-bottom:8px}
+.nav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#9dafc7;padding:11px 13px;border-radius:10px;margin:3px 0;font-weight:600}
+.nav a.active{color:#eaf3ff;background:linear-gradient(90deg,rgba(76,145,255,.2),rgba(76,145,255,.06));border:1px solid rgba(98,165,255,.15)}
+.nav .ico{width:19px;text-align:center;color:#86a6d3;font-size:16px}
+.side-bottom{margin-top:auto;border:1px solid var(--line);background:var(--panel);padding:14px;border-radius:13px}
+.side-bottom small{color:var(--muted)}.side-bottom strong{display:block;margin:4px 0 9px}
+.status-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green);margin-right:7px}
+main{padding:29px clamp(18px,3vw,42px) 45px;min-width:0;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:1.7px;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:5px 0 7px;letter-spacing:-.8px}
+.sub{color:var(--muted);font-size:13px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#101a2a;padding:9px 12px;border-radius:999px;color:#c9d8ec;font-size:12px}
+.btn{border:0;border-radius:10px;padding:10px 15px;background:linear-gradient(120deg,#438cff,#6b7dff);color:white;font-weight:750;cursor:pointer;box-shadow:0 8px 22px #427cf52c}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.secondary{background:#17243a;border:1px solid var(--line);box-shadow:none;color:#d8e6f8}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}
+.card{background:linear-gradient(145deg,rgba(20,32,51,.96),rgba(13,22,37,.96));border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.metric{padding:17px 18px;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-35px;top:-45px;background:var(--glow);filter:blur(22px);opacity:.45}
+.metric-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:650}
+.metric-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--iconbg);color:var(--accent);font-size:15px}
+.metric-value{font-size:29px;font-weight:800;letter-spacing:-1px;margin:13px 0 1px}
+.metric-foot{font-size:11px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.85fr);gap:16px;margin-bottom:16px}
+.panel{padding:19px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.panel-title{font-size:14px;font-weight:800}.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.tag{font-size:10px;padding:5px 9px;border-radius:999px;background:#14243a;color:#9fc6ff;border:1px solid #294568}
+#topology{width:100%;height:270px;display:block;border-radius:12px;background:radial-gradient(ellipse at center,rgba(43,91,148,.16),rgba(6,13,24,.3) 70%)}
+.topology-legend{display:flex;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}
+.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{margin-bottom:11px}.field.full{grid-column:1/-1}
+label{display:block;color:#a9bad0;font-size:11px;font-weight:650;margin-bottom:6px}
+input,select{width:100%;background:#0a1423;border:1px solid #293950;border-radius:9px;padding:10px 11px;color:#e8f1ff;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #438cff20}
+.form-note{color:var(--muted);font-size:11px;margin-top:10px;min-height:18px}
+.table-panel{margin-bottom:16px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th{text-align:left;color:#7186a2;font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid rgba(148,163,184,.09);font-size:12px;color:#cbd8e9}
+tbody tr:hover{background:rgba(76,145,255,.045)}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#9db6d6;font-size:11px}
+.state{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800;background:#172c2a;color:#64e0b0}
+.state.RUNNING,.state.OFFERED{background:#172b48;color:#80b8ff}.state.PENDING,.state.SUSPECT{background:#352a1b;color:#ffd18a}.state.FAILED,.state.DEAD{background:#391f2a;color:#ff9aa6}
+.empty{text-align:center;padding:26px;color:var(--muted)}
+.footer{color:#657994;text-align:center;font-size:10px;padding:12px}
+.modal-backdrop{position:fixed;inset:0;background:#030711bb;display:none;place-items:center;padding:18px;z-index:5}
+.modal{width:min(480px,100%);background:#111d30;border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:var(--shadow)}
+.modal h2{font-size:18px;margin:0 0 7px}.modal p{font-size:12px;color:var(--muted);margin:0 0 17px}
+.mobile-menu{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}main{padding:20px 14px 35px}.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}.top-actions .pill{display:none}.grid{gap:9px}.metric{padding:13px}.metric-value{font-size:24px}.panel{padding:15px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}#topology{height:230px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">M</div><div><strong>MeshWeaver</strong><small>Distributed Compute Fabric</small></div></div>
+  <div class="nav"><div class="nav-label">WORKSPACE</div>
+    <a class="active" href="#overview"><span class="ico">◈</span>Overview</a>
+    <a href="#topology-section"><span class="ico">⌘</span>Network topology</a>
+    <a href="#tasks-section"><span class="ico">▤</span>Task ledger</a>
+    <a href="#peers-section"><span class="ico">◎</span>Peer directory</a>
+  </div>
+  <div class="side-bottom"><small>NETWORK STATUS</small><strong><span class="status-dot"></span><span id="side-status">Waiting for backend</span></strong><small id="side-node">Connect your MeshWeaver API to begin.</small></div>
+</aside>
+<main id="overview">
+  <header class="topbar">
+    <div><div class="eyebrow">MESH CONTROL CENTER</div><h1>Network overview</h1><div class="sub">Monitor distributed nodes, dispatch work and track execution in real time.</div></div>
+    <div class="top-actions"><div class="pill"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Not connected</span></div><button class="btn secondary" id="settings-btn">⚙ API settings</button></div>
+  </header>
+
+  <section class="grid">
+    <div class="card metric" style="--accent:#70aaff;--iconbg:#1b3457;--glow:#387bff"><div class="metric-head">Active mesh nodes <span class="metric-icon">◈</span></div><div class="metric-value" id="stat-nodes">—</div><div class="metric-foot">Including this node</div></div>
+    <div class="card metric" style="--accent:#8cbaff;--iconbg:#1b3457;--glow:#387bff"><div class="metric-head">Running tasks <span class="metric-icon">⌁</span></div><div class="metric-value" id="stat-running">—</div><div class="metric-foot">Currently executing</div></div>
+    <div class="card metric" style="--accent:#55dfb0;--iconbg:#163b36;--glow:#27c99a"><div class="metric-head">Completed tasks <span class="metric-icon">✓</span></div><div class="metric-value" id="stat-completed">—</div><div class="metric-foot">Successful executions</div></div>
+    <div class="card metric" style="--accent:#c1a0ff;--iconbg:#30254b;--glow:#9870ff"><div class="metric-head">Worker capacity <span class="metric-icon">▥</span></div><div class="metric-value" id="stat-capacity">—</div><div class="metric-foot">Reported available capacity</div></div>
+  </section>
+
+  <section class="layout">
+    <div class="card panel" id="topology-section">
+      <div class="panel-head"><div><div class="panel-title">Live network topology</div><div class="panel-sub">Visual map of this node and discovered peers</div></div><span class="tag">PEER MAP</span></div>
+      <svg id="topology" viewBox="-220 -135 440 270" role="img" aria-label="Network topology graph"></svg>
+      <div class="topology-legend"><span><i class="legend-dot" style="background:#62a5ff"></i>Local node</span><span><i class="legend-dot" style="background:#43d6a0"></i>Alive peer</span><span><i class="legend-dot" style="background:#ffc66d"></i>Suspect</span><span><i class="legend-dot" style="background:#ff7888"></i>Unavailable</span></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><div><div class="panel-title">Dispatch a task</div><div class="panel-sub">Send a job to the MeshWeaver network</div></div><span class="tag">NEW JOB</span></div>
+      <form id="task-form">
+        <div class="field"><label for="task-name">TASK HANDLER</label><select id="task-name"><option value="echo">echo</option><option value="math.fibonacci">math.fibonacci</option><option value="math.primes">math.primes</option><option value="data.transform">data.transform</option><option value="sleep">sleep</option><option value="benchmark.work">benchmark.work</option><option value="system.info">system.info</option></select></div>
+        <div class="form-grid">
+          <div class="field"><label for="task-args">ARGUMENTS · JSON ARRAY</label><input id="task-args" value='["Hello MeshWeaver!"]'></div>
+          <div class="field"><label for="task-kwargs">KEYWORDS · JSON OBJECT</label><input id="task-kwargs" value="{}"></div>
+        </div>
+        <button class="btn" type="submit" style="width:100%">＋ Dispatch task</button>
+        <div class="form-note" id="submit-feedback">Connect the API to submit tasks.</div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card panel table-panel" id="tasks-section">
+    <div class="panel-head"><div><div class="panel-title">Task execution ledger</div><div class="panel-sub">Recent distributed task activity</div></div><span class="tag" id="task-count">0 TASKS</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Task ID</th><th>Handler</th><th>Status</th><th>Origin</th><th>Worker</th><th>Duration</th><th>Result</th></tr></thead><tbody id="task-body"><tr><td colspan="7" class="empty">Waiting for task data…</td></tr></tbody></table></div>
+  </section>
+  <section class="card panel table-panel" id="peers-section">
+    <div class="panel-head"><div><div class="panel-title">Peer directory</div><div class="panel-sub">Membership and health of discovered nodes</div></div><span class="tag" id="peer-count">0 PEERS</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Node</th><th>Node ID</th><th>Address</th><th>State</th><th>Active tasks</th><th>Latency</th><th>Last seen</th></tr></thead><tbody id="peer-body"><tr><td colspan="7" class="empty">Waiting for peer data…</td></tr></tbody></table></div>
+  </section>
+  <div class="footer">MESHWEAVER · DISTRIBUTED COMPUTE FABRIC · LIVE TELEMETRY</div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="settings-modal"><div class="modal">
+  <h2>Connect your MeshWeaver backend</h2><p>Enter the public HTTPS URL of the server running your MeshWeaver dashboard API. Do not enter the Vercel frontend URL here.</p>
+  <div class="field"><label for="api-url">BACKEND API BASE URL</label><input id="api-url" placeholder="https://your-backend.example.com"></div>
+  <div style="display:flex;gap:9px;justify-content:flex-end"><button class="btn secondary" id="cancel-settings" type="button">Cancel</button><button class="btn" id="save-settings" type="button">Connect API</button></div>
+  <div class="form-note" id="settings-feedback"></div>
+</div></div>
+<script>
+let API_BASE = (new URLSearchParams(location.search).get('api') || localStorage.getItem('meshweaver_api') || '').replace(/\/+$/,'');
+let currentState = {local:{},peers:[],tasks:[],stats:{}};
+let eventSource = null;
+const $ = id => document.getElementById(id);
+function esc(v){return String(v ?? '—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function endpoint(path){return API_BASE + path;}
+function setConnection(ok,label){
+  $('connection-label').textContent=label;
+  $('side-status').textContent=ok?'Connected':'Disconnected';
+  $('connection-dot').style.background=ok?'#43d6a0':'#ff7888';
+  $('side-node').textContent=ok?(currentState.local.name||'MeshWeaver node online'):'Check backend URL and server availability.';
+}
+function badge(s){const v=String(s||'UNKNOWN').toUpperCase();return `<span class="state ${esc(v)}">${esc(v)}</span>`;}
+function renderTopology(local,peers){
+ const svg=$('topology');svg.innerHTML='';
+ const nodes=[{...local,isLocal:true,state:'ALIVE'},...(peers||[])];
+ if(!local||!local.node_id){svg.innerHTML='<text x="0" y="0" fill="#8da0ba" text-anchor="middle" font-size="12">Connect backend to view network topology</text>';return;}
+ const n=nodes.length, r=Math.min(105,Math.max(55,25+n*9)), pts=nodes.map((node,i)=>{const a=n===1?0:(i/n)*Math.PI*2-Math.PI/2;return{x:n===1?0:Math.cos(a)*r,y:n===1?0:Math.sin(a)*r,node};});
+ pts.slice(1).forEach(p=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',0);l.setAttribute('y1',0);l.setAttribute('x2',p.x);l.setAttribute('y2',p.y);l.setAttribute('stroke','#345273');l.setAttribute('stroke-width','1.3');l.setAttribute('stroke-dasharray','4 5');svg.appendChild(l);});
+ pts.forEach(p=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',p.node.isLocal?15:11);const s=p.node.state;const color=p.node.isLocal?'#62a5ff':s==='SUSPECT'?'#ffc66d':s==='DEAD'?'#ff7888':'#43d6a0';c.setAttribute('fill',color);c.setAttribute('stroke','#dceaff');c.setAttribute('stroke-width','1.5');g.appendChild(c);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',p.x);t.setAttribute('y',p.y+29);t.setAttribute('fill','#bdcde2');t.setAttribute('font-size','10');t.setAttribute('text-anchor','middle');t.textContent=(p.node.name||String(p.node.node_id||'node').slice(0,8))+(p.node.isLocal?' · YOU':'');g.appendChild(t);svg.appendChild(g);});
+}
+function updateUI(data){
+ currentState=data||currentState;const d=currentState,local=d.local||{},peers=d.peers||[],tasks=d.tasks||[],stats=d.stats||{};
+ const alive=peers.filter(p=>p.state==='ALIVE').length;
+ $('stat-nodes').textContent=local.node_id?(alive+1):'—';
+ $('stat-running').textContent=tasks.filter(t=>t.status==='RUNNING').length;
+ $('stat-completed').textContent=tasks.filter(t=>t.status==='COMPLETED').length;
+ $('stat-capacity').textContent=stats.capacity_ratio==null?'—':Math.round(stats.capacity_ratio*100)+'%';
+ $('task-count').textContent=tasks.length+' TASKS';$('peer-count').textContent=peers.length+' PEERS';
+ renderTopology(local,peers);
+ $('task-body').innerHTML=tasks.length?tasks.slice().reverse().slice(0,30).map(t=>{
+  const duration=t.started_at?(((t.finished_at||Date.now()/1000)-t.started_at).toFixed(2)+'s'):'—';
+  const result=t.result!==null&&t.result!==undefined?JSON.stringify(t.result):(t.error||'—');
+  return `<tr><td class="mono">${esc(String(t.task_id||'').slice(0,10))}</td><td>${esc(t.name)}</td><td>${badge(t.status)}</td><td class="mono">${esc(String(t.origin_node||'').slice(0,9))}</td><td class="mono">${esc(String(t.assigned_node||'').slice(0,9))}</td><td>${esc(duration)}</td><td title="${esc(result)}">${esc(String(result).slice(0,38))}</td></tr>`;
+ }).join(''):'<tr><td colspan="7" class="empty">No tasks recorded yet.</td></tr>';
+ const all=[{...local,name:(local.name||'Local node')+' · You',host:local.host,port:local.port,state:'ALIVE',active_tasks:stats.active_tasks||0,latency_ms:0,last_seen:Date.now()/1000},...peers];
+ $('peer-body').innerHTML=all.length>0?all.map(p=>`<tr><td>${esc(p.name||'Peer')}</td><td class="mono">${esc(String(p.node_id||'').slice(0,10))}</td><td class="mono">${esc((p.host||'')+(p.port?':'+p.port:''))}</td><td>${badge(p.state)}</td><td>${esc(p.active_tasks??0)}</td><td>${esc(p.latency_ms??0)} ms</td><td>${p.name&&p.name.includes('You')?'Now':(p.last_seen?Math.max(0,Math.round(Date.now()/1000-p.last_seen))+'s ago':'—')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">No peer information available.</td></tr>';
+ $('side-node').textContent=(local.name||'MeshWeaver node')+' · '+(local.host||'')+(local.port?':'+local.port:'');
+}
+async function poll(){
+ if(!API_BASE){setConnection(false,'API not configured');return;}
+ try{const r=await fetch(endpoint('/api/status'),{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);updateUI(await r.json());setConnection(true,'Backend connected');}
+ catch(e){setConnection(false,'Backend unavailable');}
+}
+function connectSSE(){
+ if(eventSource){eventSource.close();eventSource=null;}
+ if(!API_BASE)return;
+ eventSource=new EventSource(endpoint('/api/events'));
+ eventSource.onmessage=e=>{try{updateUI(JSON.parse(e.data));setConnection(true,'Live updates');}catch(_){}};
+ eventSource.onerror=()=>{setConnection(false,'Reconnecting…');};
+}
+$('settings-btn').onclick=()=>{$('api-url').value=API_BASE;$('settings-modal').style.display='grid';};
+$('cancel-settings').onclick=()=>{$('settings-modal').style.display='none';};
+$('save-settings').onclick=()=>{const v=$('api-url').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(v)){$('settings-feedback').textContent='Enter a valid URL starting with https://';return;}API_BASE=v;localStorage.setItem('meshweaver_api',v);$('settings-modal').style.display='none';connectSSE();poll();};
+$('task-name').onchange=e=>{const defaults={'echo':'["Hello MeshWeaver!"]','math.fibonacci':'[35]','math.primes':'[1000]','sleep':'[2.0, "woke up"]','benchmark.work':'[200000]','data.transform':'[["apple","banana"],"uppercase"]','system.info':'[]'};$('task-args').value=defaults[e.target.value]||'[]';};
+$('task-form').onsubmit=async e=>{e.preventDefault();if(!API_BASE){$('submit-feedback').textContent='First configure your backend using API settings.';return;}try{const body={name:$('task-name').value,args:JSON.parse($('task-args').value||'[]'),kwargs:JSON.parse($('task-kwargs').value||'{}')};$('submit-feedback').textContent='Submitting task…';const r=await fetch(endpoint('/api/tasks'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw new Error(data.error||'HTTP '+r.status);$('submit-feedback').textContent='Task submitted · '+(data.task_id||'accepted');poll();}catch(err){$('submit-feedback').textContent='Could not submit: '+err.message;}};
+if(!API_BASE){$('settings-modal').style.display='grid';$('settings-feedback').textContent='Add your backend URL to activate live dashboard data.';}
+poll();connectSSE();setInterval(poll,5000);
+</script>
+</body>
+</html>
