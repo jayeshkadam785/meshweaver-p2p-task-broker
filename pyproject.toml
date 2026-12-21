@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meshweaver"
+version = "0.1.0"
+description = "Zero-Dependency P2P Async Task Broker and Distributed Compute Fabric in Pure Python"
+readme = "README.md"
+authors = [{ name = "MeshWeaver Team" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+meshweaver = "meshweaver.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["meshweaver*"]
