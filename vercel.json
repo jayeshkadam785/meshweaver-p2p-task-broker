@@ -1,5 +1,9 @@
 
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "other",
+  "buildCommand": null,
+  "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false
 }
